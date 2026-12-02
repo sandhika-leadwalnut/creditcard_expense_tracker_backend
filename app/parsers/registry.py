@@ -8,8 +8,9 @@ import pdfplumber
 
 from .base import ParsedStatement
 from .kotak_corporate import KotakCorporateParser
+from .kotak_solitaire import KotakSolitaireParser
 
-PARSERS = [KotakCorporateParser]
+PARSERS = [KotakCorporateParser, KotakSolitaireParser]
 
 
 class UnsupportedStatement(Exception):

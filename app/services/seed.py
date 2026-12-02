@@ -35,6 +35,29 @@ TDS_SECTIONS = [
 # pattern = case-insensitive text to look for in the statement description
 VENDOR_RULES = [
     ("MAKEMYTRIP", "MakeMyTrip", "Travel", False),
+    # added for the Kotak Solitaire Business card (Dec 2026)
+    ("OPENAI", "OpenAI (ChatGPT)", "Subscriptions", True),
+    ("SLACK", "Slack", "Subscriptions", True),
+    ("FATHOM.VIDEO", "Fathom", "Subscriptions", True),
+    ("GOOGLE WORKSPACE", "Google Workspace", "Subscriptions", True),
+    ("VERCEL", "Vercel", "Subscriptions", True),
+    ("GITHUB", "GitHub", "Subscriptions", True),
+    ("CURSOR", "Cursor", "Subscriptions", True),
+    ("DIGITALOCEAN", "DigitalOcean", "Subscriptions", True),
+    ("ZOOM.US", "Zoom", "Subscriptions", True),
+    ("BREVO", "Brevo", "Subscriptions", True),
+    ("MICROSOFT", "Microsoft", "Subscriptions", True),
+    ("ADOBE", "Adobe", "Subscriptions", True),
+    ("GROK", "Grok (xAI)", "Subscriptions", True),
+    ("RAILWAY.COM", "Railway", "Subscriptions", True),
+    ("OPENCODE", "OpenCode", "Subscriptions", True),
+    ("MEDIUM", "Medium", "Subscriptions", True),
+    ("GODADDY", "GoDaddy", "Subscriptions", True),
+    ("IXIGO", "ixigo", "Travel", False),
+    ("LE TRAVENUES", "ixigo (Le Travenues)", "Travel", False),
+    ("UBER", "Uber", "Travel", False),
+    ("BOOKING", "Booking.com", "Travel", False),
+    ("SWIGGY", "Swiggy", "Food & Meals", False),
     ("ZOHO", "Zoho", "Subscriptions", True),
     ("AHREFS", "Ahrefs", "Subscriptions", True),
     ("SEMRUSH", "Semrush", "Subscriptions", True),
@@ -57,6 +80,15 @@ SPENDS_AREA_MAP = {
     "qsr": "Food & Meals",
     "restaurants": "Food & Meals",
     "professional services": "Vendor Payments",
+    # Kotak Solitaire "Spends Category" values
+    "travel agencies": "Travel",
+    "railroads": "Travel",
+    "transport & freight": "Travel",
+    "automotive": "Travel",
+    "grocery": "Food & Meals",
+    "computer": "Subscriptions",
+    "telecom": "Subscriptions",
+    "print & paper works": "Office & Misc",
 }
 
 
@@ -69,16 +101,16 @@ def seed(db) -> None:
         db.categories.update_one({"name": c["name"]}, {"$setOnInsert": {**c, "active": True, "order": i}}, upsert=True)
     for t in TDS_SECTIONS:
         db.tds_sections.update_one({"code": t["code"]}, {"$setOnInsert": {**t, "active": True}}, upsert=True)
-    if db.vendor_rules.count_documents({}) == 0:
-        db.vendor_rules.insert_many(
-            [
-                {
-                    "pattern": p, "vendor": v, "category": c, "is_subscription": sub,
-                    "company": None, "tds_section": None, "priority": 100 + len(p),
-                    "created_at": now, "source": "seed",
-                }
-                for p, v, c, sub in VENDOR_RULES
-            ]
+    # add any seed rule that is missing; rules already in the database (and edits to them) are kept
+    for p, v, c, sub in VENDOR_RULES:
+        db.vendor_rules.update_one(
+            {"pattern": p},
+            {"$setOnInsert": {
+                "pattern": p, "vendor": v, "category": c, "is_subscription": sub,
+                "company": None, "tds_section": None, "priority": 100 + len(p),
+                "created_at": now, "source": "seed",
+            }},
+            upsert=True,
         )
     if not db.users.find_one({"email": s.admin_email.lower()}):
         db.users.insert_one(

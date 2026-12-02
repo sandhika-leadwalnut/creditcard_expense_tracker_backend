@@ -45,7 +45,7 @@ def auto_tag(txn: dict, rules: list[dict]) -> dict:
     else:
         txn["vendor"] = guess_vendor(txn["raw_description"])
         txn["category"] = SPENDS_AREA_MAP.get((txn.get("spends_area") or "").lower(), "Uncategorized")
-        txn["is_subscription"] = False
+        txn["is_subscription"] = txn["category"] == "Subscriptions"
         txn["auto_tagged"] = txn["category"] != "Uncategorized"
     return txn
 

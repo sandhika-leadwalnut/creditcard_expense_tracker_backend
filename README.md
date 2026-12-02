@@ -7,7 +7,7 @@ Backend for the LeadWalnut and CodeWalnut credit card expense tracker. Finance u
 ## What it does
 
 - Sign-in with JWT and roles (admin, finance, viewer)
-- Statement upload: reads Kotak Corporate Credit Card PDFs, checks the total against the statement and blocks duplicate uploads
+- Statement upload: reads Kotak Corporate and Kotak Solitaire Business Credit Card PDFs, checks the total against the statement and blocks duplicate uploads
 - Auto-tagging from vendor rules (vendor, category, subscription)
 - Company from the card (Settings → Cards), with LW / CW / % split per row
 - Invoice rules: vendor payments always; other non-subscription rows above ₹10,000
@@ -70,7 +70,7 @@ app/
   main.py            app setup, CORS, routers
   config.py, db.py   settings and MongoDB connection
   security.py        password hashing, JWT, roles
-  parsers/           one parser per bank format (kotak_corporate.py) + registry.py
+  parsers/           one parser per statement format (kotak_corporate.py, kotak_solitaire.py) + registry.py
   services/          rules.py (tagging, invoice, TDS, allocation), storage.py (GridFS), seed.py
   routers/           auth, statements, transactions, masterdata, reports
 tests/               API tests (in-memory MongoDB)
